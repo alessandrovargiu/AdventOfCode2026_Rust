@@ -1,5 +1,5 @@
 /**
- *  ADC_1
+ *  AOC - day1
  *  Input: list of each container's ID number
  *  Goal: identify the three most common IDs in the list
  *  Output: multiplication of the three most common IDs
