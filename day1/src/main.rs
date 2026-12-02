@@ -11,9 +11,16 @@
 
 use std::fs;
 use std::collections::BTreeMap;
+use std::time::Instant;
 
 fn main() {
-    
+ 
+    /* Time measurement */
+    let t = Instant::now();
+
+    /**
+     *  CORE PROGRAM
+     */
     let file_in = fs::read_to_string("list.txt")
         .expect("Error during file read!");
     
@@ -37,4 +44,8 @@ fn main() {
     println!("Result (most common): {}", ordered_keys[0] * ordered_keys[1] * ordered_keys[2]);
     println!("Result (less common): {}", ordered_keys[len - 3] * ordered_keys[len - 2] * ordered_keys[len - 1]);
 
+    /**
+     *  END OF CORE PROGRAM
+     */
+    println!("Time elapsed: ({:.2?})", t.elapsed());
 }
