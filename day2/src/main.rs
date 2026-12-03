@@ -7,9 +7,9 @@
  *  Strategy:
  *      1st part: simply loop on each letter of the program until you find all the matching
  *      waypoints
- *      2nd part: Convert the program into a HashMap with letter frequency as value.
- *      An enum saves how much distance the letter allows.
- *      Compute the total distance
+ *      2nd part: reorder path vector, generate new string with reordered path. Perform the main
+ *      loop a second time with the new path, generate new total distance
+ *      Probably not optimal but idc
  */
 
 use std::fs;
