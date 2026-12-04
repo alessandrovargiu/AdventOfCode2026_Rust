@@ -1,12 +1,16 @@
 /**
  *
  *  AOC - day3
- *  Input: 
- *  Goal:
- *  Output:
+ *  Input:  map with squares (corners drawed with '#')
+ *  Goal:   find number of subsquares (classic algorithm problem)
+ *  Output: number of total squares (plain and tilted ones together)
  *
  *  Strategy:
- *
+ *      Recursive approach (rust discourages this, but I wanted to try)
+ *        Every time I find a corner '#', I start looking for the other ones to find the square.
+ *        with a parameter called k that tells the size of the square to find
+ *        The recursion is called doing k + 1 to repeat the search from the same point
+ *        but for a bigger square
  */
 
 use std::fs::File;
@@ -32,20 +36,27 @@ fn show(g: &Grid) {
         println!("{}", row.iter().collect::<String>());
     }
 }
-/*
+
 fn find_square_rot(g: &Grid, k: usize, r: usize, c: usize, h: usize, w: usize, rot: usize) -> i32 {
 
-    return found + find_square(g, k + 1, r, c, h, w);       /* Try bigger square */
+    /* Out of matrix bounds */
+    if r + k >= h || c + k - rot >= w || rot > c {
+        return 0;
+    }
 
+    let mut found = 0;
+    /* Check TOP-RIGHT, then BOTTOM-LEFT, then BOTTOM-RIGHT */
+    if g[r + rot][c + k - rot] == '#' 
+        && g[r + k - rot][c - rot] == '#' 
+        && g[r + k][c + k - 2 * rot] == '#' 
+    {
+        found += 1;
+    }
+    
+    return found + find_square_rot(g, k + 1, r, c, h, w, rot);
 }
-*/
-/* 
-if g[r + rot][c + k] == '#' && g[r + k - rot][c - rot] == '#' && g[r + k][c + k - rot] == '#' {
-            return 1;
-        }
-*/
 
-fn find_square(g: &Grid, k: usize, r: usize, c: usize, h: usize, w: usize) -> i32 {
+fn find_square(g: &Grid, k: usize, r: usize, c: usize, h: usize, w: usize, rot: usize) -> i32 {
     
     /* Out of matrix bounds */
     if r + k >= h || c + k >= w {
@@ -57,8 +68,8 @@ fn find_square(g: &Grid, k: usize, r: usize, c: usize, h: usize, w: usize) -> i3
     if g[r][c + k] == '#' && g[r + k][c] == '#' && g[r + k][c + k] == '#' {
         found = 1;
     }
-
-    return found + find_square(g, k + 1, r, c, h, w);       /* Try bigger square */
+    
+    return found + find_square(g, k + 1, r, c, h, w, rot);       /* Try bigger square */
 }
 
 fn main() {
@@ -81,14 +92,26 @@ fn main() {
 
 
     let mut count = 0;
+    let mut rot = 0;
     for r in 0..h-1 {
         for c in 0..w-1 {
             if grid[r][c] == '#' {
-                count += find_square(&grid, 1, r, c, h, w);
-            }
+                count += find_square(&grid, 1, r, c, h, w, rot);
+            } 
         }
     }
     println!("Number of squares: {count}");
+    
+    for r in 0..h-1 {
+        for c in 0..w-1 {
+                if grid[r][c] == '#' {
+                    for rot in 1..=c {
+                        count += find_square_rot(&grid, rot+1, r, c, h, w, rot);
+                    }
+                }
+            }
+        }
+    println!("Number of squares (with tilted ones): {count}");
 
     /**
      *  END OF CORE PROGRAM
