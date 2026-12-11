@@ -58,20 +58,30 @@ fn bksp(displayed: u128) -> u128
     return displayed / 10;
 }
 
+fn press_button (b: &Button, displayed: u128, max_value: u128) -> u128
+{
+    let res = match b.button_type {
+        ButtonType::Null    => displayed,
+        ButtonType::Append  => append(displayed, b.digit_a),
+        ButtonType::Replace => replace(displayed, b.digit_a, b.digit_b),
+        ButtonType::Mul     => displayed * b.digit_a,
+        ButtonType::Div     => displayed / b.digit_a,
+        ButtonType::Octal   => octal(displayed),
+        ButtonType::Bksp    => bksp(displayed),
+    };
+
+    if max_value != 0 && res > max_value {
+        return displayed;
+    }
+    return res;
+}
+
 /* Press the buttons in order, each one acting on the result of the previous one */
 fn compute_button_set(button_set: &[&Button], displayed: u128) -> u128
 {
-    let mut res = displayed;
+    let mut res = 0;
     for _b in button_set {
-        match _b.button_type {
-            ButtonType::Null    => {}
-            ButtonType::Append  => { res = append(res, _b.digit_a); }
-            ButtonType::Replace => { res = replace(res, _b.digit_a, _b.digit_b); }
-            ButtonType::Mul     => { res = res * _b.digit_a; }
-            ButtonType::Div     => { res = res / _b.digit_a; }
-            ButtonType::Octal   => { res = octal(res); }
-            ButtonType::Bksp    => { res = bksp(res); }
-        }
+        res = press_button(_b, displayed, 0);
     }
     return res;
 }
@@ -146,6 +156,28 @@ fn main() {
     let sum : u128 = nums.iter().sum();
     println!("Reachable numbers: {}", nums.len());
     println!("Part 1: {}", sum);
+
+    /* BFS the entire display (four digits max means 10000 nodes at most) */
+    let max_value: u128 = 9999;
+    let mut seen = vec![false; (max_value + 1) as usize];
+    let mut queue : Vec<u128> = vec![display];
+    seen[display as usize] = true;
+
+    let mut idx = 0;
+    while idx < queue.len() {
+        let cur = queue[idx];
+        idx += 1;
+        for b in &buttons {
+            let res = press_button(b, cur, max_value);
+            if !seen[res as usize] {
+                seen[res as usize] = true;
+                queue.push(res);
+            }
+        }
+    }
+
+    let sum2: u128 = queue.iter().sum();
+    println!("Sum of reachable numbers (part 2): {}", sum2);
 
     /*
      *  END OF CORE PROGRAM
